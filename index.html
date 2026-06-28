@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airsoft Empire – UK Site Owner Idle RPG</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel2: #1c2331;
+      --border: #30363d;
+      --green: #3fb950;
+      --green2: #238636;
+      --yellow: #d29922;
+      --red: #f85149;
+      --blue: #58a6ff;
+      --purple: #bc8cff;
+      --orange: #f0883e;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --white: #e6edf3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      font-size: 1.3rem;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 span { font-size: 1.6rem; }
+    .header-stats {
+      display: flex;
+      gap: 20px;
+      font-size: 0.85rem;
+    }
+    .header-stat { display: flex; flex-direction: column; align-items: center; }
+    .header-stat .val { font-size: 1.1rem; font-weight: 700; color: var(--white); }
+    .header-stat .lbl { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    #prestige-btn {
+      background: linear-gradient(135deg, #7e3ff2, #bc8cff);
+      border: none;
+      color: white;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.8rem;
+      display: none;
+      transition: opacity 0.2s;
+    }
+    #prestige-btn:hover { opacity: 0.85; }
+
+    /* ── LAYOUT ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr 300px;
+      gap: 0;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    /* ── PANELS ── */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .panel-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── CLICK AREA ── */
+    #click-area {
+      text-align: center;
+      padding: 10px;
+    }
+    #site-btn {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      border: 4px solid var(--green);
+      background: radial-gradient(circle at 40% 40%, #1a3a1f, #0d1a10);
+      cursor: pointer;
+      font-size: 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px auto;
+      transition: transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(63,185,80,0.2);
+      position: relative;
+      user-select: none;
+    }
+    #site-btn:hover { box-shadow: 0 0 30px rgba(63,185,80,0.4); }
+    #site-btn:active { transform: scale(0.95); }
+    .click-info { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+    .click-earn { font-size: 1rem; color: var(--green); font-weight: 700; }
+
+    /* floating £ */
+    .float-text {
+      position: fixed;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--green);
+      pointer-events: none;
+      animation: floatUp 1.2s ease-out forwards;
+      z-index: 999;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(1.3); }
+    }
+
+    /* ── ZONES ── */
+    .zone-list { display: flex; flex-direction: column; gap: 8px; }
+    .zone-card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .zone-card.owned { border-color: var(--green2); }
+    .zone-card.unaffordable { opacity: 0.55; cursor: not-allowed; }
+    .zone-card:not(.unaffordable):hover { background: #212c3d; border-color: var(--blue); }
+    .zone-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .zone-name { font-weight: 700; font-size: 0.9rem; color: var(--white); display: flex; gap: 6px; align-items: center; }
+    .zone-level {
+      background: var(--green2);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+    .zone-income { font-size: 0.78rem; color: var(--green); }
+    .zone-cost { font-size: 0.78rem; color: var(--yellow); }
+    .zone-desc { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+    .zone-progress-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .zone-progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+    .zone-count-badge {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: #238636;
+      color: white;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+    }
+
+    /* ── UPGRADES ── */
+    .upgrade-grid { display: flex; flex-direction: column; gap: 7px; }
+    .upgrade-card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .upgrade-card.bought { opacity: 0.45; cursor: default; border-color: var(--green2); }
+    .upgrade-card.unaffordable { opacity: 0.5; cursor: not-allowed; }
+    .upgrade-card:not(.bought):not(.unaffordable):hover { border-color: var(--blue); background: #212c3d; }
+    .upgrade-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .upgrade-info { flex: 1; min-width: 0; }
+    .upgrade-name { font-size: 0.85rem; font-weight: 700; color: var(--white); }
+    .upgrade-desc { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+    .upgrade-cost { font-size: 0.75rem; color: var(--yellow); margin-top: 2px; }
+    .upgrade-effect { font-size: 0.72rem; color: var(--green); }
+
+    /* ── STAFF ── */
+    .staff-list { display: flex; flex-direction: column; gap: 7px; }
+    .staff-card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .staff-card.unaffordable { opacity: 0.55; cursor: not-allowed; }
+    .staff-card:not(.unaffordable):hover { border-color: var(--purple); background: #212c3d; }
+    .staff-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .staff-info { flex: 1; }
+    .staff-name { font-size: 0.85rem; font-weight: 700; color: var(--white); }
+    .staff-desc { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+    .staff-cost { font-size: 0.75rem; color: var(--yellow); }
+    .staff-bonus { font-size: 0.72rem; color: var(--purple); }
+    .staff-owned { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+    /* ── RIGHT PANEL ── */
+    .right-col { display: flex; flex-direction: column; gap: 12px; }
+
+    /* ── LOG ── */
+    #log-box {
+      height: 160px;
+      overflow-y: auto;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 3px;
+    }
+    .log-entry { padding: 2px 0; border-bottom: 1px solid #21262d; }
+    .log-entry.good { color: var(--green); }
+    .log-entry.event { color: var(--orange); }
+    .log-entry.prestige { color: var(--purple); }
+
+    /* ── XP BAR ── */
+    .xp-bar-wrap {
+      margin: 8px 0 4px;
+    }
+    .xp-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .xp-bar-outer {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .xp-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      border-radius: 4px;
+      transition: width 0.4s;
+    }
+
+    /* ── EVENTS ── */
+    .event-display {
+      min-height: 50px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.8rem;
+    }
+    .event-title { font-weight: 700; color: var(--orange); margin-bottom: 3px; }
+    .event-timer-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .event-timer-fill {
+      height: 100%;
+      background: var(--orange);
+      border-radius: 2px;
+      transition: width 0.1s linear;
+    }
+
+    /* ── STATS ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat-box .sv { font-size: 1.1rem; font-weight: 700; color: var(--white); }
+    .stat-box .sl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1px; }
+
+    /* ── MILESTONES ── */
+    .milestone-list { display: flex; flex-direction: column; gap: 5px; }
+    .milestone-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+    }
+    .milestone-item.achieved { border-color: var(--green2); color: var(--green); }
+    .milestone-item.achieved .m-icon { opacity: 1; }
+    .milestone-item .m-icon { font-size: 1rem; opacity: 0.4; }
+    .milestone-item .m-name { flex: 1; color: var(--muted); }
+    .milestone-item.achieved .m-name { color: var(--text); }
+    .milestone-item .m-reward { font-size: 0.68rem; color: var(--purple); }
+
+    /* ── REPUTATION ── */
+    .rep-stars { font-size: 1.2rem; letter-spacing: 2px; }
+
+    /* ── PRESTIGE INFO ── */
+    .prestige-info {
+      background: linear-gradient(135deg, #1a0d2e, #2a1a4e);
+      border: 1px solid #7e3ff2;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+    }
+    .prestige-info .pi-title { color: var(--purple); font-weight: 700; margin-bottom: 4px; }
+    .prestige-info .pi-body { color: var(--muted); }
+    .prestige-info .pi-bonus { color: var(--purple); font-weight: 700; margin-top: 4px; }
+
+    /* ── TICKER ── */
+    .ticker-wrap {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .ticker-inner {
+      display: inline-block;
+      animation: ticker 40s linear infinite;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-left: 100%;
+    }
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── NOTIFICATION ── */
+    .notif {
+      position: fixed;
+      bottom: 20px; right: 20px;
+      background: var(--panel);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 16px;
+      max-width: 280px;
+      font-size: 0.82rem;
+      z-index: 500;
+      animation: slideIn 0.3s ease;
+    }
+    .notif.warn { border-color: var(--yellow); }
+    .notif.event-notif { border-color: var(--orange); }
+    .notif-title { font-weight: 700; color: var(--green); margin-bottom: 3px; }
+    .notif.warn .notif-title { color: var(--yellow); }
+    .notif.event-notif .notif-title { color: var(--orange); }
+    @keyframes slideIn {
+      from { transform: translateX(40px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ── TABS ── */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--green2);
+      color: white;
+      border-color: var(--green);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr 1fr; }
+      .right-col { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; }
+      .right-col { grid-column: 1; display: block; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span>🎯</span> Airsoft Empire</h1>
+  <div class="header-stats">
+    <div class="header-stat"><span class="val" id="h-money">£0</span><span class="lbl">Cash</span></div>
+    <div class="header-stat"><span class="val" id="h-income">£0/s</span><span class="lbl">Income</span></div>
+    <div class="header-stat"><span class="val" id="h-players">0</span><span class="lbl">Players Today</span></div>
+    <div class="header-stat"><span class="val" id="h-sites">0</span><span class="lbl">Sites Owned</span></div>
+    <div class="header-stat"><span class="val" id="h-prestige">0</span><span class="lbl">Prestige</span></div>
+  </div>
+  <button id="prestige-btn" onclick="doPrestige()">⚡ Expand Empire</button>
+</header>
+
+<div class="layout">
+
+  <!-- LEFT: Player info + click -->
+  <div style="display:flex;flex-direction:column;gap:12px;">
+
+    <div class="panel">
+      <div class="panel-title">🧑‍💼 Site Owner</div>
+      <div style="font-size:0.9rem;color:var(--white);font-weight:700;" id="owner-title">Airsoft Enthusiast</div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;" id="owner-sub">Just starting out...</div>
+      <div class="xp-bar-wrap">
+        <div class="xp-bar-labels">
+          <span>Level <span id="level-num">1</span></span>
+          <span id="xp-label">0 / 100 XP</span>
+        </div>
+        <div class="xp-bar-outer"><div class="xp-bar-inner" id="xp-bar" style="width:0%"></div></div>
+      </div>
+      <div style="margin-top:6px;font-size:0.78rem;color:var(--muted);">Reputation: <span class="rep-stars" id="rep-stars">⭐☆☆☆☆</span></div>
+    </div>
+
+    <div class="panel" id="click-area">
+      <div class="panel-title">🖱️ Run Your Site</div>
+      <button id="site-btn" onclick="handleClick(event)">🎯</button>
+      <div class="click-info">Click to attract players!</div>
+      <div class="click-earn">+<span id="click-value">£1</span> per click</div>
+      <div style="margin-top:8px;font-size:0.72rem;color:var(--muted);">
+        <span id="total-clicks">0</span> total clicks
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📰 News Ticker</div>
+      <div class="ticker-wrap">
+        <span class="ticker-inner" id="ticker-text"></span>
+      </div>
+      <div class="panel-title" style="margin-top:8px;">📅 Active Event</div>
+      <div class="event-display" id="event-display">
+        <div style="color:var(--muted);font-size:0.78rem;">No event running...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MIDDLE: Zones + Staff/Upgrades tabs -->
+  <div style="display:flex;flex-direction:column;gap:12px;">
+
+    <div class="panel">
+      <div class="panel-title">🏕️ Site Zones <span style="margin-left:auto;font-size:0.7rem;color:var(--muted);">Click zone to upgrade</span></div>
+      <div class="zone-list" id="zone-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('upgrades')">⚙️ Upgrades</button>
+        <button class="tab-btn" onclick="switchTab('staff')">👥 Staff</button>
+      </div>
+      <div class="tab-content active" id="tab-upgrades">
+        <div class="upgrade-grid" id="upgrade-list"></div>
+      </div>
+      <div class="tab-content" id="tab-staff">
+        <div class="staff-list" id="staff-list"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-col">
+
+    <div class="panel">
+      <div class="panel-title">📊 Statistics</div>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-box"><div class="sv" id="stat-earned">£0</div><div class="sl">Total Earned</div></div>
+        <div class="stat-box"><div class="sv" id="stat-spent">£0</div><div class="sl">Total Spent</div></div>
+        <div class="stat-box"><div class="sv" id="stat-sessions">0</div><div class="sl">Game Days Run</div></div>
+        <div class="stat-box"><div class="sv" id="stat-players">0</div><div class="sl">Players Served</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🏆 Milestones</div>
+      <div class="milestone-list" id="milestone-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">📜 Event Log</div>
+      <div id="log-box"></div>
+    </div>
+
+    <div class="panel prestige-info" id="prestige-panel">
+      <div class="pi-title">⚡ Empire Expansion</div>
+      <div class="pi-body" id="prestige-desc">Reach £50,000 total earned to unlock Empire Expansion — reset your sites for a permanent income multiplier!</div>
+      <div class="pi-bonus" id="prestige-bonus-text"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════════════
+const G = {
+  money: 0,
+  totalEarned: 0,
+  totalSpent: 0,
+  xp: 0,
+  level: 1,
+  prestige: 0,
+  prestigeMultiplier: 1,
+  clicks: 0,
+  gameDays: 0,
+  totalPlayers: 0,
+  playersToday: 0,
+  reputation: 1,        // 1-5
+  lastTick: Date.now(),
+};
+
+// ══════════════════════════════════════════════
+//  ZONES  (airsoft areas you buy & upgrade)
+// ══════════════════════════════════════════════
+const ZONES = [
+  {
+    id: 'woodland',
+    name: 'Woodland Skirmish Zone',
+    icon: '🌲',
+    desc: 'Your first patch of woodland. Basic skirmish games.',
+    baseCost: 50,
+    baseIncome: 0.8,
+    costScale: 1.18,
+    level: 0,
+    maxLevel: 20,
+    unlockLevel: 1,
+  },
+  {
+    id: 'cqb',
+    name: 'CQB Arena',
+    icon: '🏚️',
+    desc: 'Close-quarters battle in an abandoned building structure.',
+    baseCost: 500,
+    baseIncome: 5,
+    costScale: 1.2,
+    level: 0,
+    maxLevel: 15,
+    unlockLevel: 3,
+  },
+  {
+    id: 'urban',
+    name: 'Urban Combat Zone',
+    icon: '🏙️',
+    desc: 'Mock urban environment with vehicles and street props.',
+    baseCost: 3000,
+    baseIncome: 22,
+    costScale: 1.22,
+    level: 0,
+    maxLevel: 12,
+    unlockLevel: 6,
+  },
+  {
+    id: 'sniper',
+    name: 'Sniper Range',
+    icon: '🔭',
+    desc: 'Long-range precision lanes attract serious operators.',
+    baseCost: 10000,
+    baseIncome: 80,
+    costScale: 1.23,
+    level: 0,
+    maxLevel: 10,
+    unlockLevel: 9,
+  },
+  {
+    id: 'nightvision',
+    name: 'Night Vision Course',
+    icon: '🌙',
+    desc: 'Specially lit nocturnal course for night-game events.',
+    baseCost: 40000,
+    baseIncome: 280,
+    costScale: 1.25,
+    level: 0,
+    maxLevel: 8,
+    unlockLevel: 12,
+  },
+  {
+    id: 'milsim',
+    name: 'MilSim Compound',
+    icon: '🪖',
+    desc: 'Full military simulation facility. Overnight events.',
+    baseCost: 150000,
+    baseIncome: 900,
+    costScale: 1.27,
+    level: 0,
+    maxLevel: 8,
+    unlockLevel: 15,
+  },
+  {
+    id: 'proshop',
+    name: 'Pro Shop & Armoury',
+    icon: '🔧',
+    desc: 'Sell & service BBs, guns, and tactical gear on-site.',
+    baseCost: 500000,
+    baseIncome: 2500,
+    costScale: 1.3,
+    level: 0,
+    maxLevel: 6,
+    unlockLevel: 18,
+  },
+  {
+    id: 'training',
+    name: 'Tactical Training Academy',
+    icon: '🎓',
+    desc: 'Professional airsoft training courses. Premium revenue.',
+    baseCost: 2000000,
+    baseIncome: 8000,
+    costScale: 1.32,
+    level: 0,
+    maxLevel: 5,
+    unlockLevel: 22,
+  },
+  {
+    id: 'indoor',
+    name: 'Indoor Speedsoft Arena',
+    icon: '⚡',
+    desc: 'Fast-paced speedsoft for the younger crowd. High footfall.',
+    baseCost: 8000000,
+    baseIncome: 28000,
+    costScale: 1.35,
+    level: 0,
+    maxLevel: 5,
+    unlockLevel: 26,
+  },
+  {
+    id: 'events',
+    name: 'National Events Centre',
+    icon: '🏟️',
+    desc: 'Host national-scale airsoft events and championships.',
+    baseCost: 30000000,
+    baseIncome: 100000,
+    costScale: 1.4,
+    level: 0,
+    maxLevel: 4,
+    unlockLevel: 30,
+  },
+];
+
+// ══════════════════════════════════════════════
+//  STAFF
+// ══════════════════════════════════════════════
+const STAFF = [
+  { id: 'marshal', name: 'Marshal', icon: '🦺', desc: 'Keeps games safe and fair.', baseCost: 200, costScale: 2.2, bonus: 0.05, bonusType: 'income', count: 0, unlockLevel: 1 },
+  { id: 'senior_marshal', name: 'Senior Marshal', icon: '🎖️', desc: 'Experienced ref. Boosts all zone income.', baseCost: 1500, costScale: 2.4, bonus: 0.1, bonusType: 'income', count: 0, unlockLevel: 5 },
+  { id: 'shop_asst', name: 'Shop Assistant', icon: '🛒', desc: 'Manages the site shop. Boosts shop revenue.', baseCost: 5000, costScale: 2.6, bonus: 0.08, bonusType: 'click', count: 0, unlockLevel: 7 },
+  { id: 'site_manager', name: 'Site Manager', icon: '📋', desc: 'Runs the day. Increases passive income.', baseCost: 20000, costScale: 2.8, bonus: 0.15, bonusType: 'income', count: 0, unlockLevel: 10 },
+  { id: 'head_ref', name: 'Head Ref', icon: '📣', desc: 'Elite referee. Attracts more players.', baseCost: 100000, costScale: 3.0, bonus: 0.20, bonusType: 'income', count: 0, unlockLevel: 14 },
+  { id: 'event_coordinator', name: 'Event Coordinator', icon: '📆', desc: 'Organises big events for massive payouts.', baseCost: 500000, costScale: 3.2, bonus: 0.30, bonusType: 'income', count: 0, unlockLevel: 18 },
+  { id: 'social_media', name: 'Social Media Manager', icon: '📱', desc: 'Grows your online presence and bookings.', baseCost: 2000000, costScale: 3.5, bonus: 0.40, bonusType: 'income', count: 0, unlockLevel: 22 },
+  { id: 'gun_tech', name: 'Master Gun Tech', icon: '🔩', desc: 'Services all rental gear. Reduces downtime.', baseCost: 8000000, costScale: 3.8, bonus: 0.50, bonusType: 'income', count: 0, unlockLevel: 26 },
+];
+
+// ══════════════════════════════════════════════
+//  UPGRADES
+// ══════════════════════════════════════════════
+const UPGRADES = [
+  { id: 'ukara', name: 'UKARA Registration System', icon: '📄', desc: 'Register your site with UKARA. Legit operations.', cost: 500, effect: 'Unlocks sales of RIFs. +10% all income.', mult: 1.10, bought: false, unlockLevel: 2 },
+  { id: 'first_aid', name: 'First Aid Kits (BS8599)', icon: '🩹', desc: 'UK-compliant medical kit on every zone.', cost: 1000, effect: '+15% reputation income.', mult: 1.15, bought: false, unlockLevel: 2 },
+  { id: 'insurance', name: 'Public Liability Insurance', icon: '🛡️', desc: '£5 million PLI — required for any serious site.', cost: 3000, effect: '+20% all income.', mult: 1.20, bought: false, unlockLevel: 3 },
+  { id: 'website', name: 'Online Booking System', icon: '💻', desc: 'Accept bookings 24/7. Fill more game days.', cost: 8000, effect: '+25% passive income.', mult: 1.25, bought: false, unlockLevel: 4 },
+  { id: 'netting', name: 'BSEN Certified Safety Netting', icon: '🕸️', desc: 'BS EN compliant nets on all zones.', cost: 20000, effect: '+20% all zone income.', mult: 1.20, bought: false, unlockLevel: 5 },
+  { id: 'chrono', name: 'Velocity Chronographs', icon: '💨', desc: 'Chrono all guns. Players trust you.', cost: 50000, effect: '+1 reputation star. +15% income.', mult: 1.15, repBonus: 1, bought: false, unlockLevel: 6 },
+  { id: 'camo_nets', name: 'Camo Netting & Scenery Props', icon: '🌿', desc: 'Authentic woodland feel. Premium atmosphere.', cost: 120000, effect: '+30% all income.', mult: 1.30, bought: false, unlockLevel: 7 },
+  { id: 'airsoft_shop_stock', name: 'Full Pro Shop Stock', icon: '🪖', desc: 'Guns, BBs, accessories from top brands.', cost: 400000, effect: '+35% income. 2x click value.', mult: 1.35, clickMult: 2, bought: false, unlockLevel: 8 },
+  { id: 'loyalty_scheme', name: 'Player Loyalty Scheme', icon: '🃏', desc: 'UKARA cards + loyalty points system.', cost: 1000000, effect: '+40% all income.', mult: 1.40, bought: false, unlockLevel: 11 },
+  { id: 'lighting', name: 'LED Tactical Lighting Rigs', icon: '💡', desc: 'Full site lighting for night games.', cost: 3000000, effect: '+50% income. Unlock night events.', mult: 1.50, bought: false, unlockLevel: 13 },
+  { id: 'social_proof', name: 'TrustPilot & Google Reviews', icon: '⭐', desc: '200+ five-star reviews. Word of mouth.', cost: 8000000, effect: '+1 reputation star. +60% income.', mult: 1.60, repBonus: 1, bought: false, unlockLevel: 16 },
+  { id: 'drone', name: 'FPV Drone Spectator System', icon: '🚁', desc: 'Drone footage streamed to safe zone screens.', cost: 25000000, effect: '2x all income.', mult: 2.00, bought: false, unlockLevel: 20 },
+  { id: 'franchise', name: 'Airsoft Franchise Network', icon: '🏢', desc: 'Franchise your brand across the UK.', cost: 100000000, effect: '3x all income.', mult: 3.00, bought: false, unlockLevel: 25 },
+  { id: 'tv_deal', name: 'TV Sponsorship Deal', icon: '📺', desc: 'Featured on Sky Sports Extreme. Huge exposure.', cost: 500000000, effect: '5x all income.', mult: 5.00, bought: false, unlockLevel: 28 },
+];
+
+// ══════════════════════════════════════════════
+//  MILESTONES
+// ══════════════════════════════════════════════
+const MILESTONES = [
+  { id: 'first_click', name: 'First Day Open', icon: '🎯', desc: 'Click your site for the first time.', check: () => G.clicks >= 1, reward: '+50 XP', xpReward: 50, achieved: false },
+  { id: 'first_zone', name: 'Site Acquired', icon: '🌲', desc: 'Buy your first zone.', check: () => ZONES.some(z => z.level > 0), reward: '+100 XP', xpReward: 100, achieved: false },
+  { id: 'first_staff', name: 'First Employee', icon: '🦺', desc: 'Hire your first member of staff.', check: () => STAFF.some(s => s.count > 0), reward: '+200 XP', xpReward: 200, achieved: false },
+  { id: 'five_zones', name: 'Growing Site', icon: '🏕️', desc: 'Own 5 different zones.', check: () => ZONES.filter(z => z.level > 0).length >= 5, reward: '+500 XP', xpReward: 500, achieved: false },
+  { id: 'level10', name: 'Seasoned Owner', icon: '🎖️', desc: 'Reach level 10.', check: () => G.level >= 10, reward: '+1000 XP', xpReward: 1000, achieved: false },
+  { id: 'ukara_done', name: 'UKARA Registered', icon: '📄', desc: 'Buy the UKARA upgrade.', check: () => UPGRADES.find(u => u.id === 'ukara').bought, reward: '+300 XP', xpReward: 300, achieved: false },
+  { id: 'ten_staff', name: 'Full Team', icon: '👥', desc: 'Have 10 total staff members.', check: () => STAFF.reduce((a, s) => a + s.count, 0) >= 10, reward: '+1000 XP', xpReward: 1000, achieved: false },
+  { id: 'five_star', name: '5-Star Site', icon: '⭐', desc: 'Reach 5-star reputation.', check: () => G.reputation >= 5, reward: '+2000 XP', xpReward: 2000, achieved: false },
+  { id: 'millionaire', name: 'Airsoft Millionaire', icon: '💷', desc: 'Earn £1,000,000 total.', check: () => G.totalEarned >= 1000000, reward: '+5000 XP', xpReward: 5000, achieved: false },
+  { id: 'prestige1', name: 'Empire Begins', icon: '⚡', desc: 'Expand your empire for the first time.', check: () => G.prestige >= 1, reward: '+10000 XP', xpReward: 10000, achieved: false },
+  { id: 'level25', name: 'Industry Legend', icon: '🏆', desc: 'Reach level 25.', check: () => G.level >= 25, reward: '+5000 XP', xpReward: 5000, achieved: false },
+  { id: 'hundred_million', name: 'National Empire', icon: '🇬🇧', desc: 'Earn £100,000,000 total.', check: () => G.totalEarned >= 100000000, reward: '+20000 XP', xpReward: 20000, achieved: false },
+];
+
+// ══════════════════════════════════════════════
+//  RANDOM EVENTS
+// ══════════════════════════════════════════════
+const EVENTS = [
+  { name: 'Big Group Booking', icon: '👥', desc: 'A stag do of 30 players just booked in!', mult: 3, duration: 30 },
+  { name: 'Influencer Visit', icon: '📱', desc: 'A popular airsoft YouTuber is filming at your site!', mult: 5, duration: 20 },
+  { name: 'MilSim Weekend', icon: '🪖', desc: 'Overnight MilSim event — 200 players over 48 hours!', mult: 4, duration: 45 },
+  { name: 'Equipment Rental Rush', icon: '🎒', desc: 'Walk-on day packed with rental players!', mult: 2, duration: 25 },
+  { name: 'National Championship', icon: '🏆', desc: 'Your site hosts a national airsoft championship!', mult: 8, duration: 60 },
+  { name: 'BBs in Bulk', icon: '💰', desc: 'Bulk BB delivery — you sell at discount, huge volume!', mult: 2.5, duration: 20 },
+  { name: 'BBC Documentary', icon: '📺', desc: 'BBC filming a documentary about UK airsoft!', mult: 6, duration: 30 },
+  { name: 'Site Featured Online', icon: '🌐', desc: 'Viral TikTok post puts your site in the spotlight!', mult: 4, duration: 25 },
+  { name: 'Scout Group Day', icon: '⚜️', desc: 'Local scout groups visit for a team-building day.', mult: 1.5, duration: 20 },
+  { name: 'Police Fundraiser', icon: '👮', desc: 'Local police charity day. Great PR!', mult: 2, duration: 20 },
+];
+
+// ══════════════════════════════════════════════
+//  LEVEL TABLE
+// ══════════════════════════════════════════════
+const LEVEL_TITLES = [
+  'Airsoft Enthusiast', 'Weekend Warrior', 'Site Recruit', 'Woodland Manager',
+  'Junior Operator', 'Field Captain', 'Site Commander', 'Tactical Director',
+  'Regional Manager', 'Senior Site Owner', 'Elite Operator', 'National Figure',
+  'Industry Pioneer', 'UK Airsoft Legend', 'Master Tactician', 'Grand Marshal',
+  'Site Baron', 'Airsoft Mogul', 'National Champion', 'Empire Builder',
+  'UK Airsoft King', 'Tactical Visionary', 'Legendary Commander', 'Ultimate Operator',
+  'Airsoft Emperor', 'Grand Empire Lord', 'Eternal Champion', 'UK Airsoft God',
+  'Supreme Commander', 'The Airsoft Legend',
+];
+function xpForLevel(l) { return Math.floor(100 * Math.pow(1.6, l - 1)); }
+
+// ══════════════════════════════════════════════
+//  DERIVED STATS
+// ══════════════════════════════════════════════
+let activeEvent = null;
+let activeEventTimer = 0;
+let activeEventMax = 0;
+let notifQueue = [];
+
+function getIncomeMultiplier() {
+  let m = G.prestigeMultiplier;
+  // upgrades
+  UPGRADES.filter(u => u.bought).forEach(u => { m *= u.mult; });
+  // staff
+  STAFF.forEach(s => {
+    if (s.bonusType === 'income') m *= (1 + s.bonus * s.count);
+  });
+  // rep bonus
+  m *= (1 + (G.reputation - 1) * 0.05);
+  // event
+  if (activeEvent) m *= activeEvent.mult;
+  return m;
+}
+
+function getClickMultiplier() {
+  let m = 1;
+  UPGRADES.filter(u => u.bought && u.clickMult).forEach(u => { m *= u.clickMult; });
+  STAFF.filter(s => s.bonusType === 'click').forEach(s => { m *= (1 + s.bonus * s.count); });
+  return m;
+}
+
+function getBaseIncome() {
+  return ZONES.reduce((acc, z) => acc + z.baseIncome * z.level, 0);
+}
+
+function getTotalIncome() {
+  return getBaseIncome() * getIncomeMultiplier();
+}
+
+function getClickValue() {
+  const base = Math.max(1, Math.floor(getTotalIncome() * 0.3));
+  return base * getClickMultiplier();
+}
+
+function getZoneCost(z) {
+  return Math.floor(z.baseCost * Math.pow(z.costScale, z.level));
+}
+
+function getStaffCost(s) {
+  return Math.floor(s.baseCost * Math.pow(s.costScale, s.count));
+}
+
+// ══════════════════════════════════════════════
+//  ECONOMY
+// ══════════════════════════════════════════════
+function earn(amount) {
+  G.money += amount;
+  G.totalEarned += amount;
+  addXP(Math.ceil(amount * 0.001));
+  G.playersToday = Math.floor(getTotalIncome() * 0.5 + G.clicks * 2);
+}
+
+function spend(amount) {
+  if (G.money < amount) return false;
+  G.money -= amount;
+  G.totalSpent += amount;
+  return true;
+}
+
+function addXP(amount) {
+  G.xp += amount;
+  const needed = xpForLevel(G.level);
+  while (G.xp >= needed) {
+    G.xp -= needed;
+    G.level++;
+    addLog(`🎉 Level up! You're now Level ${G.level}: ${getLevelTitle()}`, 'good');
+    showNotif('Level Up!', `You reached Level ${G.level}!\n${getLevelTitle()}`, 'good');
+    updateReputation();
+    renderAll();
+  }
+}
+
+function getLevelTitle() {
+  return LEVEL_TITLES[Math.min(G.level - 1, LEVEL_TITLES.length - 1)];
+}
+
+function updateReputation() {
+  const r = Math.min(5, 1 + Math.floor(G.level / 6));
+  if (r > G.reputation) {
+    UPGRADES.filter(u => u.repBonus && u.bought).forEach(() => {});
+  }
+  // rep from upgrades
+  let rep = Math.min(5, 1 + Math.floor(G.level / 6));
+  UPGRADES.filter(u => u.bought && u.repBonus).forEach(u => { rep = Math.min(5, rep + u.repBonus); });
+  G.reputation = Math.min(5, rep);
+}
+
+// ══════════════════════════════════════════════
+//  BUY ACTIONS
+// ══════════════════════════════════════════════
+function buyZone(idx) {
+  const z = ZONES[idx];
+  if (G.level < z.unlockLevel) return;
+  if (z.level >= z.maxLevel) return;
+  const cost = getZoneCost(z);
+  if (!spend(cost)) { showNotif('Not enough funds', `You need ${fmt(cost)} to upgrade ${z.name}.`, 'warn'); return; }
+  z.level++;
+  addXP(Math.ceil(cost * 0.005));
+  G.gameDays++;
+  G.totalPlayers += Math.floor(10 + z.level * 5);
+  addLog(`✅ ${z.name} upgraded to level ${z.level}.`, 'good');
+  renderAll();
+  checkMilestones();
+}
+
+function buyUpgrade(idx) {
+  const u = UPGRADES[idx];
+  if (u.bought) return;
+  if (G.level < u.unlockLevel) return;
+  if (!spend(u.cost)) { showNotif('Not enough funds', `You need ${fmt(u.cost)} for ${u.name}.`, 'warn'); return; }
+  u.bought = true;
+  addXP(Math.ceil(u.cost * 0.01));
+  updateReputation();
+  addLog(`🔧 Upgrade purchased: ${u.name}`, 'good');
+  showNotif('Upgrade Bought!', `${u.name}\n${u.effect}`, 'good');
+  renderAll();
+  checkMilestones();
+}
+
+function buyStaff(idx) {
+  const s = STAFF[idx];
+  if (G.level < s.unlockLevel) return;
+  const cost = getStaffCost(s);
+  if (!spend(cost)) { showNotif('Not enough funds', `You need ${fmt(cost)} to hire a ${s.name}.`, 'warn'); return; }
+  s.count++;
+  addXP(Math.ceil(cost * 0.008));
+  addLog(`👥 Hired: ${s.name} #${s.count}`, 'good');
+  renderAll();
+  checkMilestones();
+}
+
+// ══════════════════════════════════════════════
+//  CLICK
+// ══════════════════════════════════════════════
+function handleClick(e) {
+  G.clicks++;
+  const val = getClickValue();
+  earn(val);
+  spawnFloatText(e.clientX, e.clientY, `+${fmt(val)}`);
+  renderHeader();
+  checkMilestones();
+}
+
+function spawnFloatText(x, y, text) {
+  const el = document.createElement('div');
+  el.className = 'float-text';
+  el.textContent = text;
+  el.style.left = (x - 20) + 'px';
+  el.style.top = (y - 10) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+// ══════════════════════════════════════════════
+//  PRESTIGE
+// ══════════════════════════════════════════════
+function canPrestige() { return G.totalEarned >= prestigeThreshold(); }
+function prestigeThreshold() { return 50000 * Math.pow(10, G.prestige); }
+
+function doPrestige() {
+  if (!canPrestige()) return;
+  const bonus = (G.prestige + 1) * 0.5;
+  G.prestige++;
+  G.prestigeMultiplier = 1 + G.prestige * 0.5;
+  // reset zones & upgrades (keep milestones, level, staff)
+  ZONES.forEach(z => z.level = 0);
+  UPGRADES.forEach(u => u.bought = false);
+  G.money = 0;
+  G.totalEarned = 0;
+  G.totalSpent = 0;
+  G.playersToday = 0;
+  addLog(`⚡ PRESTIGE! Empire Expansion #${G.prestige}. Multiplier: x${G.prestigeMultiplier.toFixed(1)}`, 'prestige');
+  showNotif('Empire Expanded!', `Prestige #${G.prestige}\nAll income x${G.prestigeMultiplier.toFixed(1)} permanently!`, 'good');
+  updateReputation();
+  renderAll();
+  checkMilestones();
+}
+
+// ══════════════════════════════════════════════
+//  MILESTONES
+// ══════════════════════════════════════════════
+function checkMilestones() {
+  MILESTONES.forEach(m => {
+    if (!m.achieved && m.check()) {
+      m.achieved = true;
+      addXP(m.xpReward);
+      addLog(`🏆 Milestone: ${m.name}! ${m.reward}`, 'good');
+      showNotif('Milestone Achieved!', `${m.icon} ${m.name}\n${m.reward}`, 'good');
+      renderMilestones();
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+//  LOG
+// ══════════════════════════════════════════════
+const logEntries = [];
+function addLog(msg, cls = '') {
+  const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  logEntries.unshift({ msg, cls, t });
+  if (logEntries.length > 60) logEntries.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const box = document.getElementById('log-box');
+  box.innerHTML = logEntries.map(e =>
+    `<div class="log-entry ${e.cls}">[${e.t}] ${e.msg}</div>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════════════
+function showNotif(title, body, type = 'good') {
+  notifQueue.push({ title, body, type });
+  if (notifQueue.length === 1) displayNextNotif();
+}
+
+function displayNextNotif() {
+  if (!notifQueue.length) return;
+  const { title, body, type } = notifQueue[0];
+  const el = document.createElement('div');
+  el.className = `notif ${type === 'warn' ? 'warn' : type === 'event' ? 'event-notif' : ''}`;
+  el.innerHTML = `<div class="notif-title">${title}</div><div>${body.replace(/\n/g, '<br>')}</div>`;
+  document.body.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.4s';
+    el.style.opacity = '0';
+    setTimeout(() => {
+      el.remove();
+      notifQueue.shift();
+      displayNextNotif();
+    }, 400);
+  }, 2500);
+}
+
+// ══════════════════════════════════════════════
+//  EVENTS
+// ══════════════════════════════════════════════
+function triggerRandomEvent() {
+  if (activeEvent) return;
+  if (ZONES.filter(z => z.level > 0).length < 1) return;
+  const e = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+  activeEvent = e;
+  activeEventTimer = e.duration;
+  activeEventMax = e.duration;
+  addLog(`📅 Event: ${e.name} — ${e.desc}`, 'event');
+  showNotif(e.icon + ' ' + e.name, e.desc, 'event');
+  renderEventDisplay();
+}
+
+function renderEventDisplay() {
+  const el = document.getElementById('event-display');
+  if (!activeEvent) {
+    el.innerHTML = `<div style="color:var(--muted);font-size:0.78rem;">No event running...</div>`;
+    return;
+  }
+  const pct = (activeEventTimer / activeEventMax * 100).toFixed(1);
+  el.innerHTML = `
+    <div class="event-title">${activeEvent.icon} ${activeEvent.name}</div>
+    <div style="font-size:0.75rem;color:var(--text);">${activeEvent.desc}</div>
+    <div style="font-size:0.75rem;color:var(--orange);margin-top:3px;">x${activeEvent.mult} income — ${activeEventTimer}s remaining</div>
+    <div class="event-timer-bar"><div class="event-timer-fill" style="width:${pct}%"></div></div>
+  `;
+}
+
+// ══════════════════════════════════════════════
+//  FORMAT
+// ══════════════════════════════════════════════
+function fmt(n) {
+  if (n >= 1e9) return '£' + (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return '£' + (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return '£' + (n / 1e3).toFixed(1) + 'K';
+  return '£' + Math.floor(n).toLocaleString('en-GB');
+}
+function fmtNum(n) {
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return Math.floor(n).toLocaleString('en-GB');
+}
+
+// ══════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════
+function renderHeader() {
+  document.getElementById('h-money').textContent = fmt(G.money);
+  document.getElementById('h-income').textContent = fmt(getTotalIncome()) + '/s';
+  document.getElementById('h-players').textContent = fmtNum(G.playersToday);
+  document.getElementById('h-sites').textContent = ZONES.filter(z => z.level > 0).length;
+  document.getElementById('h-prestige').textContent = G.prestige;
+  const btn = document.getElementById('prestige-btn');
+  btn.style.display = canPrestige() ? 'block' : 'none';
+}
+
+function renderOwner() {
+  document.getElementById('owner-title').textContent = getLevelTitle();
+  document.getElementById('owner-sub').textContent = `Prestige ${G.prestige} • ${ZONES.filter(z=>z.level>0).length} zones active`;
+  const needed = xpForLevel(G.level);
+  document.getElementById('level-num').textContent = G.level;
+  document.getElementById('xp-label').textContent = `${fmtNum(G.xp)} / ${fmtNum(needed)} XP`;
+  document.getElementById('xp-bar').style.width = Math.min(100, G.xp / needed * 100) + '%';
+  const stars = '⭐'.repeat(G.reputation) + '☆'.repeat(5 - G.reputation);
+  document.getElementById('rep-stars').textContent = stars;
+  document.getElementById('total-clicks').textContent = fmtNum(G.clicks);
+  document.getElementById('click-value').textContent = fmt(getClickValue());
+}
+
+function renderZones() {
+  const list = document.getElementById('zone-list');
+  list.innerHTML = ZONES.map((z, i) => {
+    const locked = G.level < z.unlockLevel;
+    const maxed = z.level >= z.maxLevel;
+    const cost = getZoneCost(z);
+    const canAfford = G.money >= cost;
+    const owned = z.level > 0;
+
+    if (locked) {
+      return `<div class="zone-card unaffordable">
+        <div class="zone-header">
+          <div class="zone-name">${z.icon} ${z.name} <span style="font-size:0.65rem;color:var(--muted);">🔒 Lvl ${z.unlockLevel}</span></div>
+        </div>
+        <div class="zone-desc">${z.desc}</div>
+      </div>`;
+    }
+
+    const income = (z.baseIncome * Math.max(z.level, 1) * getIncomeMultiplier()).toFixed(1);
+    const progress = z.level / z.maxLevel * 100;
+
+    return `<div class="zone-card ${owned ? 'owned' : ''} ${(!canAfford && !maxed) ? 'unaffordable' : ''}"
+        onclick="buyZone(${i})">
+      ${owned ? `<div class="zone-count-badge">Lvl ${z.level}</div>` : ''}
+      <div class="zone-header">
+        <div class="zone-name">${z.icon} ${z.name}</div>
+        <div class="zone-income">${owned ? fmt(z.baseIncome * z.level * getIncomeMultiplier()) + '/s' : ''}</div>
+      </div>
+      <div class="zone-desc">${z.desc}</div>
+      <div style="margin-top:4px;font-size:0.75rem;">
+        ${maxed
+          ? `<span style="color:var(--green)">✅ MAX LEVEL</span>`
+          : `<span class="zone-cost">${z.level === 0 ? 'Buy: ' : 'Upgrade: '}${fmt(cost)}</span>`
+        }
+      </div>
+      <div class="zone-progress-bar"><div class="zone-progress-fill" style="width:${progress}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderUpgrades() {
+  const list = document.getElementById('upgrade-list');
+  list.innerHTML = UPGRADES.map((u, i) => {
+    const locked = G.level < u.unlockLevel;
+    if (locked) return '';
+    const canAfford = G.money >= u.cost;
+    return `<div class="upgrade-card ${u.bought ? 'bought' : ''} ${(!canAfford && !u.bought) ? 'unaffordable' : ''}"
+        onclick="buyUpgrade(${i})">
+      <div class="upgrade-icon">${u.icon}</div>
+      <div class="upgrade-info">
+        <div class="upgrade-name">${u.name} ${u.bought ? '✅' : ''}</div>
+        <div class="upgrade-desc">${u.desc}</div>
+        <div class="upgrade-effect">${u.effect}</div>
+        ${!u.bought ? `<div class="upgrade-cost">${fmt(u.cost)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderStaff() {
+  const list = document.getElementById('staff-list');
+  list.innerHTML = STAFF.map((s, i) => {
+    const locked = G.level < s.unlockLevel;
+    if (locked) return '';
+    const cost = getStaffCost(s);
+    const canAfford = G.money >= cost;
+    return `<div class="staff-card ${!canAfford ? 'unaffordable' : ''}"
+        onclick="buyStaff(${i})">
+      <div class="staff-icon">${s.icon}</div>
+      <div class="staff-info">
+        <div class="staff-name">${s.name}</div>
+        <div class="staff-desc">${s.desc}</div>
+        <div class="staff-bonus">+${(s.bonus * 100).toFixed(0)}% ${s.bonusType === 'income' ? 'all income' : 'click value'} per hire</div>
+        <div style="display:flex;justify-content:space-between;margin-top:2px;">
+          <span class="staff-cost">${fmt(cost)}</span>
+          <span class="staff-owned">Owned: ${s.count}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderMilestones() {
+  const list = document.getElementById('milestone-list');
+  list.innerHTML = MILESTONES.map(m => `
+    <div class="milestone-item ${m.achieved ? 'achieved' : ''}">
+      <span class="m-icon">${m.icon}</span>
+      <span class="m-name">${m.name}</span>
+      ${m.achieved ? `<span class="m-reward">${m.reward}</span>` : `<span style="font-size:0.68rem;color:var(--muted);">${m.desc}</span>`}
+    </div>
+  `).join('');
+}
+
+function renderStats() {
+  document.getElementById('stat-earned').textContent = fmt(G.totalEarned);
+  document.getElementById('stat-spent').textContent = fmt(G.totalSpent);
+  document.getElementById('stat-sessions').textContent = fmtNum(G.gameDays);
+  document.getElementById('stat-players').textContent = fmtNum(G.totalPlayers);
+}
+
+function renderPrestige() {
+  const threshold = prestigeThreshold();
+  const desc = document.getElementById('prestige-desc');
+  const bonusText = document.getElementById('prestige-bonus-text');
+  if (canPrestige()) {
+    desc.textContent = `Ready to Expand your Empire! Reset zones & upgrades for a permanent ${((G.prestige + 1) * 50)}% income boost.`;
+    bonusText.textContent = `After expansion: x${(1 + (G.prestige + 1) * 0.5).toFixed(1)} income multiplier`;
+  } else {
+    const needed = threshold - G.totalEarned;
+    desc.textContent = `Earn ${fmt(needed)} more to unlock Empire Expansion #${G.prestige + 1}.`;
+    if (G.prestige > 0) bonusText.textContent = `Current multiplier: x${G.prestigeMultiplier.toFixed(1)}`;
+    else bonusText.textContent = '';
+  }
+}
+
+function renderAll() {
+  renderHeader();
+  renderOwner();
+  renderZones();
+  renderUpgrades();
+  renderStaff();
+  renderMilestones();
+  renderStats();
+  renderPrestige();
+}
+
+// ══════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['upgrades', 'staff'][i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+//  TICKER
+// ══════════════════════════════════════════════
+const TICKER_MSGS = [
+  '🇬🇧 UK Airsoft Association announces record participation for 2026! ',
+  '💷 RIF sales up 40% as airsoft grows in popularity across Britain! ',
+  '🏕️ New Health & Safety guidelines issued for outdoor airsoft sites! ',
+  '🎯 UKARA membership hits 250,000 registered players nationwide! ',
+  '🌧️ Typical British weather — site still packed! Players love the mud! ',
+  '📋 Site operators reminded to renew PLI before summer season! ',
+  '🦺 New marshal certification programme launched by UK Airsoft Council! ',
+  '🔧 ASG releases new AEG platform. Players queuing at pro shops! ',
+  '📺 Channel 4 documentary on UK airsoft culture airs this Sunday! ',
+  '💨 FPS limits enforced: 350fps CQB, 400fps woodland, 500fps bolt action! ',
+  '🏆 National Airsoft Championships returning to the Midlands this summer! ',
+  '🌲 Forestry Commission approves new airsoft sites in Wales and Scotland! ',
+];
+function buildTicker() {
+  const doubled = [...TICKER_MSGS, ...TICKER_MSGS].join('   •   ');
+  document.getElementById('ticker-text').textContent = doubled;
+}
+
+// ══════════════════════════════════════════════
+//  SAVE / LOAD
+// ══════════════════════════════════════════════
+function saveGame() {
+  const data = {
+    G: { ...G },
+    zones: ZONES.map(z => ({ id: z.id, level: z.level })),
+    upgrades: UPGRADES.map(u => ({ id: u.id, bought: u.bought })),
+    staff: STAFF.map(s => ({ id: s.id, count: s.count })),
+    milestones: MILESTONES.map(m => ({ id: m.id, achieved: m.achieved })),
+  };
+  localStorage.setItem('airsoftEmpire', JSON.stringify(data));
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem('airsoftEmpire');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    Object.assign(G, data.G);
+    data.zones.forEach(d => { const z = ZONES.find(x => x.id === d.id); if (z) z.level = d.level; });
+    data.upgrades.forEach(d => { const u = UPGRADES.find(x => x.id === d.id); if (u) u.bought = d.bought; });
+    data.staff.forEach(d => { const s = STAFF.find(x => x.id === d.id); if (s) s.count = d.count; });
+    data.milestones.forEach(d => { const m = MILESTONES.find(x => x.id === d.id); if (m) m.achieved = d.achieved; });
+    addLog('💾 Game loaded.', '');
+  } catch(e) { console.warn('Could not load save:', e); }
+}
+
+// ══════════════════════════════════════════════
+//  GAME LOOP
+// ══════════════════════════════════════════════
+let tickCount = 0;
+function gameTick() {
+  const now = Date.now();
+  const dt = Math.min((now - G.lastTick) / 1000, 5);
+  G.lastTick = now;
+
+  const income = getTotalIncome() * dt;
+  if (income > 0) earn(income);
+
+  // event countdown
+  if (activeEvent) {
+    activeEventTimer -= dt;
+    if (activeEventTimer <= 0) {
+      addLog(`✅ Event ended: ${activeEvent.name}`, '');
+      activeEvent = null;
+      activeEventTimer = 0;
+    }
+    renderEventDisplay();
+  }
+
+  tickCount++;
+
+  // random events every ~90s on average
+  if (tickCount % 9 === 0 && Math.random() < 0.12 && ZONES.some(z => z.level > 0)) {
+    triggerRandomEvent();
+  }
+
+  // full render every 2s
+  if (tickCount % 20 === 0) {
+    renderAll();
+    checkMilestones();
+    updateReputation();
+  }
+
+  // header every tick
+  renderHeader();
+
+  // save every 30s
+  if (tickCount % 300 === 0) saveGame();
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+loadGame();
+buildTicker();
+renderAll();
+addLog('🎯 Welcome to Airsoft Empire! Click your site to attract players.', 'good');
+setInterval(gameTick, 100);
+</script>
+</body>
+</html>
