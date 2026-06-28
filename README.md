@@ -22,3 +22,29 @@ Useful commands inside the terminal:
 - `rx objective-1 control=blue yellow_score=10 blue_score=20 battery=92` - simulate a game-unit status update
 
 Outbound marshal messages are written to `marshal-outbox.jsonl` as JSON lines so the prototype can later be connected to LoRa transport code.
+
+## Graphical marshal terminal
+
+Run the browser-based marshal terminal dashboard:
+
+```bash
+python3 marshal_web.py --unit objective-1 --host 0.0.0.0 --port 8080
+```
+
+Then open:
+
+```text
+http://localhost:8080
+```
+
+The dashboard provides:
+
+- Live Yellow and Blue scoreboard cards
+- Game mode and setting controls
+- Start, pause, resume, stop, and reset buttons
+- Unit registration
+- Force Yellow, Force Blue, and Force Neutral buttons per unit
+- A simulated unit status form for early testing
+- A message log showing outbound marshal commands
+
+Like the CLI prototype, outbound marshal messages are written to `marshal-outbox.jsonl`.
